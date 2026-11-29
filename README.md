@@ -25,6 +25,8 @@ Entrá con la clave de demo `vion2026` y elegí un perfil.
 | `/servicios/nuevo`, `/servicios/[id]` | Formulario con validaciones y simulador (precio × cantidad, nunca menos que el mínimo) |
 | `/propuestas` | Propuestas de cambio (Operación/Revisor crean, Revisor decide; el creador no puede aprobar) y cierres con precios congelados |
 | `/historial` | Movimientos por registro y período (límites inclusivos, hora de Ciudad de México), exportable a CSV, sin borrado |
+| `/contacto` | Formulario de contacto público (sin clave): nombre, correo o teléfono, servicio, fecha, mensaje |
+| `/solicitudes` | Lista de solicitudes del formulario: pendientes/todas, marcar atendida |
 | `/control` | Conciliación ficha vs. eventos, CSV del filtro, copia JSON versionada, restauración con validación previa, caso 2300 y pruebas del motor |
 
 ## Cómo cambiar la clave del panel
@@ -47,6 +49,8 @@ pantalla lo dice. Los perfiles tampoco son permisos reales entre dispositivos.
   (estado e historial); nadie recibe aviso. Si quieren avisar a alguien, hay que hacerlo a mano.
 - **WhatsApp y otra mensajería: no hay.** No existe ningún botón ni enlace que envíe mensajes. Lo más parecido es
   exportar un CSV o una copia JSON y compartirla por fuera.
+- **Formulario de contacto: solo local.** Cada solicitud se guarda en `localStorage` (clave `vion-solicitudes`) del
+  navegador donde se envió; el panel de Solicitudes solo ve las de ese mismo navegador. No se manda ningún correo.
 - **Pagos y cobros: no hay.** Los precios son solo de consulta; no se factura ni se cobra nada.
 - **Mapas, IA y servicios externos: no hay.** La app no hace ninguna llamada a internet para sus datos.
 - **Qué sí se comporta «como si fuera real», pero dentro del navegador:** guardar, duplicar, archivar, aprobar o

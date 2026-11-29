@@ -45,6 +45,8 @@ La clave se cambia en `src/lib/tarifario/config.ts` (`CLAVE_PANEL`).
   (estado e historial); nadie recibe aviso. Si quieren avisar a alguien, hay que hacerlo a mano.
 - **WhatsApp y otra mensajería: no hay.** No existe ningún botón ni enlace que envíe mensajes. Lo más parecido es
   exportar un CSV o una copia JSON y compartirla por fuera.
+- **El formulario de contacto es de demostración.** Cada solicitud queda guardada solo en el navegador donde se
+  envió, y la pantalla **Solicitudes** muestra las de ese mismo navegador. No llega ningún correo.
 - **Pagos y cobros: no hay.** Los precios son solo de consulta; no se factura ni se cobra nada.
 - **Mapas, IA y servicios externos: no hay.** La app no hace ninguna llamada a internet para sus datos.
 - **Qué sí se comporta «como si fuera real», pero dentro del navegador:** guardar, duplicar, archivar, aprobar o

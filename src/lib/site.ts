@@ -34,6 +34,8 @@ export const site = {
     { href: '/propuestas', label: 'Propuestas' },
     { href: '/historial', label: 'Historial' },
     { href: '/control', label: 'Control' },
+    { href: '/solicitudes', label: 'Solicitudes' },
+    { href: '/contacto', label: 'Contacto' },
   ] as { href: string; label: string }[],
   /** Links only signed-in users see (dashboard, lists, admin). */
   appNav: [] as { href: string; label: string }[],

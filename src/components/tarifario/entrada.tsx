@@ -1,4 +1,5 @@
 'use client';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 
@@ -128,6 +129,12 @@ export function Entrada() {
 
           <p className="mt-6 border-l-4 border-accent bg-white px-4 py-3 text-sm text-ink" role="note">
             {AVISO_DEMO}
+          </p>
+          <p className="mt-4 text-sm text-zinc-700">
+            ¿Querés pedir una cotización?{' '}
+            <Link className="font-semibold text-ink underline underline-offset-4" href="/contacto">
+              Escribinos
+            </Link>
           </p>
         </section>
       </div>
