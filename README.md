@@ -1,30 +1,84 @@
-# Totalum project
+# Vion · Tarifario de servicios
 
-A Next.js 16 app built with [Totalum](https://totalum.app). It runs on Cloudflare Workers; its data is a D1 (SQLite)
-database used through Drizzle ORM (`src/db/`), with better-auth for accounts (`src/lib/auth.ts`).
+Tarifario interno de **Vion Casa Productora**: un único catálogo de servicios de transmisión, circuito cerrado y rodaje
+con precio base vigente, unidad de cobro (evento, hora o jornada), mínimo contratable y estado (Borrador, Publicado,
+Pausado). Demo de una sola sesión: todo se guarda en `localStorage` de este navegador, con datos sintéticos.
 
-## Run locally
+## Cómo correrlo
 
-You need Node 22 and npm. On Linux, the local Workers runtime needs glibc 2.35 or newer (Ubuntu 22.04, Debian 12).
+Necesitás Node 22 y npm.
 
-1. Download the source code and its `.env` from Totalum (with the VCaaS API: `GET /api/v1/vcaas/projects/<id>/source-code`
-   and `GET …/github/env`, whose `envDev` is the file), and put the `.env` in the project folder.
-2. `npm ci`
-3. `npm run dev`, then open <http://localhost:3100> (`PORT=4000 npm run dev` for another port).
+```bash
+npm ci
+npm run dev        # abre http://localhost:3100
+```
 
-`npm run dev` first applies the migrations in `drizzle/` to the database it serves: with `TOTALUM_ENV=dev` and a
-`TOTALUM_PROJECT_KEY` (the `.env` above), your project's dev database on Totalum, the one the preview shows, so rows
-you create there appear in the preview too; otherwise (a project without a dev database, or no key) a local database
-in `.wrangler/`, which never reaches Totalum (to start it again empty, stop the server and delete `.wrangler/state`).
+Entrá con la clave de demo `vion2026` y elegí un perfil.
 
-The built-in integrations (e-mail, AI, files, …) call Totalum with `TOTALUM_PROJECT_KEY` from `.env` and are billed
-to your project as usual. Without a key the app still runs, and only those calls fail with `SDK_NOT_CONFIGURED`.
+## Pantallas
 
-## Commands
+| Ruta | Para qué |
+| --- | --- |
+| `/` | Entrada: clave simple + perfil de demo (Operación, Revisor, Auditor) |
+| `/panel` | Publicados, borrador, pausados, precio promedio de **publicados** («Sin servicios publicados» si no hay) y por categoría |
+| `/servicios` | Lista con filtros, exportar CSV, Editar, Duplicar (copia en Borrador «(copia)»), Archivar con confirmación |
+| `/servicios/nuevo`, `/servicios/[id]` | Formulario con validaciones y simulador (precio × cantidad, nunca menos que el mínimo) |
+| `/propuestas` | Propuestas de cambio (Operación/Revisor crean, Revisor decide; el creador no puede aprobar) y cierres con precios congelados |
+| `/historial` | Movimientos por registro y período (límites inclusivos, hora de Ciudad de México), exportable a CSV, sin borrado |
+| `/control` | Conciliación ficha vs. eventos, CSV del filtro, copia JSON versionada, restauración con validación previa, caso 2300 y pruebas del motor |
 
-- `npm run db:generate`: after you change `src/db/schema.ts`, writes the next migration to `drizzle/`. The next
-  `npm run dev` applies it (or run `npm run db:migrate`, or `npm run db:migrate -- --local` for the local database).
-- `npm run db:migrate`: applies the migrations to the project's database on Totalum, the one `TOTALUM_ENV` in `.env`
-  selects (`dev` or `live`).
-- `npm run build:preview`: the Cloudflare Workers build Totalum deploys. `npx wrangler dev` then serves that build on
-  <http://localhost:8787> in the Workers runtime, on the local database in `.wrangler/`.
+## Cómo cambiar la clave del panel
+
+Editá `CLAVE_PANEL` en `src/lib/tarifario/config.ts`. **No es autenticación real**: la clave está en el código y la
+pantalla lo dice. Los perfiles tampoco son permisos reales entre dispositivos.
+
+## Datos sintéticos
+
+- Se arman en `src/lib/tarifario/semilla.ts`. El catálogo (9 servicios, 5 categorías) sale del encargo; los precios son de ejemplo.
+- Se cargan **solo si no existe** la clave `vion-tarifario` en `localStorage`. Una lista guardada vacía no se vuelve a sembrar.
+- Antecedentes: 6 comandos (`cmd-0001`…`cmd-0006`): 5 aplicados con revisiones 1 a 5 que explican el estado inicial
+  (importación, ajuste de precio, publicación, cambio de mínimo, pausa) y 1 rechazado por revisión desactualizada, sin evento.
+  2 propuestas (una pendiente, una rechazada) creadas por Lucía Paredes (Operación) y decididas por Martín Ocampo (Revisor), y 1 cierre «Tarifario octubre 2026».
+- Para empezar de cero: **Control → Volver a los datos de ejemplo** (solo toca la clave de esta app).
+
+## Modelo y reglas
+
+- `src/lib/tarifario/tipos.ts`: Servicio (dato editable), Evento y Cierre (instantáneas históricas), Comando, Propuesta. Estado guardado: `{ schemaVersion: 2, revision, origen, servicios, propuestas, cierres, eventos, comandos }`.
+- `src/lib/tarifario/motor.ts`: funciones puras, sin React. `ejecutar(estado, comando)` valida permisos del perfil, referencias, estado previo y versión esperada antes de producir el estado nuevo.
+  - Mismo id de comando con los mismos datos → un solo efecto y el mismo resultado; con otros datos → rechazo sin escrituras.
+  - Versión desactualizada → `CONFLICTO`, nada se escribe.
+  - La unidad de cobro se congela al publicar el servicio.
+  - Archivar es baja lógica: sale de listas y contadores, conserva historial.
+  - Aprobar una propuesta crea un evento `correccion` vinculado; nunca se reescriben eventos anteriores.
+  - Contadores y promedios siempre se calculan; no se guardan aparte.
+- `src/lib/tarifario/almacen.ts`: adaptador de guardado. Persiste una vez y recién después informa éxito; si `setItem` falla, el estado y el borrador quedan intactos y se reintenta con el mismo id.
+  Migra copias v1 (`schemaVersion: 1`, solo servicios) a v2 (revisión 1, eventos y comandos vacíos) y rechaza completas las copias desconocidas, cortadas, con ids repetidos o referencias inexistentes.
+
+Transiciones de estado válidas: Borrador ↔ Publicado ↔ Pausado (cualquiera por edición); cualquiera → Archivado (sin vuelta).
+
+| Perfil | Puede |
+| --- | --- |
+| Operación | Crear, editar, duplicar, archivar, proponer cambios, restaurar copias |
+| Revisor | Proponer, aprobar/rechazar propuestas de otros, hacer cierres, restaurar copias |
+| Auditor | Solo consultar panel, historial, conciliación y exportar |
+
+## Pruebas
+
+Las pruebas del motor (`src/lib/tarifario/pruebas.ts`) corren con reloj fijo y adaptador en memoria:
+
+- En la app: **Control → Correr pruebas**.
+- En la terminal: `npx tsx -e "import('./src/lib/tarifario/pruebas.ts').then(m => console.table(m.correrPruebas()))"`
+
+Cubren: semilla, primera visita, simulador (servicio 3 con 2 horas → mínimo 3, $10.500), caso 2 jornadas × 1000 + 3 horas × 100 = 2300 en dos bases,
+promedio solo de publicados, validaciones, duplicar, archivar, idempotencia, conflicto, fallo del guardado, unidad congelada,
+permisos, propuestas, ajuste vinculado, migración v1 y copias inválidas.
+
+Invocar el motor sin botones (consola del navegador, dentro de la app):
+
+```js
+tarifario.ejecutar({ id: 'x1', tipo: 'CREAR_SERVICIO', entidad: 'catalogo', actor: tarifario.actores.auditor,
+  instante: new Date().toISOString(), revisionEsperada: null, datos: {} })
+// → { ok: false, codigo: 'SIN_PERMISO', ... }
+```
+
+Para probar el fallo de guardado a mano: **Control → Hacer fallar el próximo guardado** y guardá un servicio.

@@ -1,15 +1,12 @@
-import { hasShell, site } from '@/lib/site';
+import { hasShell } from '@/lib/site';
 
-// The footer every route shares (rendered by layout.tsx): add the business's contact and links here.
 export function SiteFooter() {
   if (!hasShell()) return null;
   return (
-    <footer className="border-t border-zinc-200 py-10 text-sm text-zinc-600">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 sm:px-6">
-        <p className="flex items-center gap-3">
-          {site.logo ? <img alt="" className="h-7 w-auto" src={site.logo} /> : null}©{' '}
-          {new Date().getFullYear()} {site.name}
-        </p>
+    <footer className="border-t-4 border-brand bg-ink py-6 text-sm text-zinc-300">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6">
+        <p>© Vion Casa Productora · Tarifario interno de demostración</p>
+        <p aria-hidden className="font-display uppercase tracking-[0.3em] text-zinc-400">CH 01 · CH 02 · PGM</p>
       </div>
     </footer>
   );

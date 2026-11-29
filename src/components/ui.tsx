@@ -1,18 +1,17 @@
 import type { ReactNode } from 'react';
 
-// The app-page pieces every dashboard, list, admin and detail page uses (_system-docs/design.md §3–4). They read the
-// project's tokens (bg-brand, font-display), so a new look in globals.css restyles every page at once.
+// Piezas de las pantallas internas: superficies claras sobre fondo papel, barra grafito, rojo REC para la acción.
 
 export const button = {
   primary:
-    'inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:opacity-90 focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50',
+    'inline-flex min-h-10 items-center justify-center gap-2 rounded-panel bg-brand px-4 py-2 text-sm font-semibold uppercase tracking-wide text-white transition-colors hover:bg-[#b81f33] disabled:opacity-50',
   secondary:
-    'inline-flex items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition-colors hover:bg-zinc-50 focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50',
+    'inline-flex min-h-10 items-center justify-center gap-2 rounded-panel border border-console/40 bg-white px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink hover:bg-paper disabled:opacity-50',
 };
 export const input =
-  'mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 outline-none transition-colors focus:border-brand focus:ring-2 focus:ring-brand/20';
+  'mt-1.5 w-full rounded-panel border border-console/40 bg-white px-3 py-2 text-ink outline-none transition-colors focus:border-ink focus:ring-2 focus:ring-accent/60';
 
-/** An app page: the soft surface, the title row (title, one line, the main action), then the content. */
+/** Una pantalla interna: fila de título (con la línea roja de consola), descripción, acción y contenido. */
 export function AppPage(props: {
   title: ReactNode;
   description?: ReactNode;
@@ -20,22 +19,24 @@ export function AppPage(props: {
   children: ReactNode;
 }) {
   return (
-    <div className="min-h-[70dvh] bg-zinc-50">
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <div className="min-h-[70dvh] bg-paper">
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-ink pb-4">
           <div className="min-w-0">
-            <h1 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">{props.title}</h1>
-            {props.description && <p className="mt-1 text-zinc-600">{props.description}</p>}
+            <h1 className="font-display text-3xl font-semibold uppercase leading-none tracking-wide text-ink sm:text-4xl">
+              {props.title}
+            </h1>
+            {props.description && <p className="mt-2 text-zinc-700">{props.description}</p>}
           </div>
           {props.action}
         </div>
-        <div className="mt-8 grid gap-6">{props.children}</div>
+        <div className="mt-6 grid gap-6">{props.children}</div>
       </main>
     </div>
   );
 }
 
-/** A white card; `title` (with `action` on its right) gives it a header row. */
+/** Módulo de consola: cabecera grafito con etiqueta, cuerpo blanco. */
 export function Card(props: {
   title?: ReactNode;
   action?: ReactNode;
@@ -43,12 +44,13 @@ export function Card(props: {
   children: ReactNode;
 }) {
   return (
-    <section
-      className={`min-w-0 rounded-xl border border-zinc-200 bg-white shadow-sm ${props.className ?? ''}`}
-    >
+    <section className={`min-w-0 overflow-hidden rounded-panel border border-console/25 bg-white ${props.className ?? ''}`}>
       {props.title && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-100 px-4 py-3 sm:px-6">
-          <h2 className="font-medium">{props.title}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-console/20 bg-white px-4 py-3 sm:px-6">
+          <h2 className="flex items-center gap-2 font-display text-lg font-semibold uppercase tracking-wide text-ink">
+            <span aria-hidden className="h-4 w-1 bg-ink" />
+            {props.title}
+          </h2>
           {props.action}
         </div>
       )}
@@ -57,53 +59,48 @@ export function Card(props: {
   );
 }
 
-/** One figure of a dashboard: put 2–4 in `grid gap-4 sm:grid-cols-2 lg:grid-cols-4`. */
+/** Lectura de medidor: número grande en Barlow Condensed. */
 export function Stat(props: { label: ReactNode; value: ReactNode; hint?: ReactNode }) {
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
-      <p className="text-sm text-zinc-500">{props.label}</p>
-      <p className="mt-2 text-3xl font-semibold tabular-nums">{props.value}</p>
-      {props.hint && <p className="mt-1 text-sm text-zinc-500">{props.hint}</p>}
+    <div className="rounded-panel border-l-4 border-ink bg-white p-4 sm:p-5">
+      <p className="text-xs font-semibold uppercase tracking-widest text-zinc-700">{props.label}</p>
+      <p className="mt-1 font-display text-5xl font-semibold leading-none tabular-nums text-ink">{props.value}</p>
+      {props.hint && <p className="mt-2 text-sm text-zinc-700">{props.hint}</p>}
     </div>
   );
 }
 
 const tones = {
-  green: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-  amber: 'bg-amber-50 text-amber-800 ring-amber-600/20',
-  red: 'bg-red-50 text-red-700 ring-red-600/20',
-  blue: 'bg-sky-50 text-sky-700 ring-sky-600/20',
-  gray: 'bg-zinc-100 text-zinc-600 ring-zinc-500/20',
+  // rojo de grabación = publicado; ámbar de monitor = borrador / pendiente
+  red: 'bg-brand text-white',
+  amber: 'bg-accent text-ink',
+  green: 'bg-emerald-700 text-white',
+  blue: 'bg-ink text-white',
+  gray: 'bg-zinc-200 text-zinc-800',
 };
-/** A status pill: green = done/paid, amber = pending, red = overdue/failed, blue = new/in progress, gray = draft. */
+const dots = { red: 'bg-white', amber: 'bg-ink', green: 'bg-white', blue: 'bg-white', gray: 'bg-zinc-500' };
+/** Insignia de estado, legible de lejos. */
 export function Badge(props: { tone?: keyof typeof tones; children: ReactNode }) {
+  const t = props.tone ?? 'gray';
   return (
     <span
-      className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ${tones[props.tone ?? 'gray']}`}
+      className={`inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 font-display text-sm font-semibold uppercase tracking-wider ${tones[t]}`}
     >
+      <span aria-hidden className={`size-1.5 rounded-full ${dots[t]}`} />
       {props.children}
     </span>
   );
 }
 
-/** What an empty list or a first-run dashboard shows: a title, one line of help and the action that fills it. */
 export function EmptyState(props: { title: ReactNode; text?: ReactNode; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-4 py-12 text-center">
-      <div className="rounded-full bg-brand/10 p-3 text-brand">
-        <svg
-          aria-hidden
-          className="size-6"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth={1.8}
-          viewBox="0 0 24 24"
-        >
-          <path d="M12 5v14M5 12h14" strokeLinecap="round" />
-        </svg>
+      <div aria-hidden className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-[0.3em] text-zinc-600">
+        <span className="size-2.5 rounded-full border-2 border-zinc-500" />
+        Sin señal
       </div>
-      <p className="mt-4 font-medium">{props.title}</p>
-      {props.text && <p className="mt-1 max-w-sm text-sm text-zinc-600">{props.text}</p>}
+      <p className="mt-4 font-display text-2xl font-semibold uppercase tracking-wide text-ink">{props.title}</p>
+      {props.text && <p className="mt-1 max-w-sm text-sm text-zinc-700">{props.text}</p>}
       {props.action && <div className="mt-5">{props.action}</div>}
     </div>
   );
