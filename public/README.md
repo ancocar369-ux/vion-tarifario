@@ -41,7 +41,15 @@ La clave se cambia en `src/lib/tarifario/config.ts` (`CLAVE_PANEL`).
   el historial que explica el estado inicial. Las personas (Lucía Paredes, Martín Ocampo) son ficticias.
 - **El fallo de guardado es simulado.** En **Control → Hacer fallar el próximo guardado** podés comprobar que el
   formulario conserva lo escrito si el guardado falla.
-- **No hay cobros, correos, mapas ni IA conectados.**
+- **Correos: no hay.** Nada manda mails. Las propuestas, los cierres y las decisiones solo se registran en la app
+  (estado e historial); nadie recibe aviso. Si quieren avisar a alguien, hay que hacerlo a mano.
+- **WhatsApp y otra mensajería: no hay.** No existe ningún botón ni enlace que envíe mensajes. Lo más parecido es
+  exportar un CSV o una copia JSON y compartirla por fuera.
+- **Pagos y cobros: no hay.** Los precios son solo de consulta; no se factura ni se cobra nada.
+- **Mapas, IA y servicios externos: no hay.** La app no hace ninguna llamada a internet para sus datos.
+- **Qué sí se comporta «como si fuera real», pero dentro del navegador:** guardar, duplicar, archivar, aprobar o
+  rechazar propuestas, congelar precios en un cierre y el historial. Todo queda en `localStorage` y se pierde si se
+  borran los datos del navegador (por eso existe la copia JSON en Control).
 - Las horas se muestran en hora de Ciudad de México.
 
 ## 3. Cómo reiniciar los datos de ejemplo

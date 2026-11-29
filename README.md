@@ -41,6 +41,21 @@ pantalla lo dice. Los perfiles tampoco son permisos reales entre dispositivos.
   2 propuestas (una pendiente, una rechazada) creadas por Lucía Paredes (Operación) y decididas por Martín Ocampo (Revisor), y 1 cierre «Tarifario octubre 2026».
 - Para empezar de cero: **Control → Volver a los datos de ejemplo** (solo toca la clave de esta app).
 
+## Qué está simulado
+
+- **Correos: no hay.** Nada manda mails. Las propuestas, los cierres y las decisiones solo se registran en la app
+  (estado e historial); nadie recibe aviso. Si quieren avisar a alguien, hay que hacerlo a mano.
+- **WhatsApp y otra mensajería: no hay.** No existe ningún botón ni enlace que envíe mensajes. Lo más parecido es
+  exportar un CSV o una copia JSON y compartirla por fuera.
+- **Pagos y cobros: no hay.** Los precios son solo de consulta; no se factura ni se cobra nada.
+- **Mapas, IA y servicios externos: no hay.** La app no hace ninguna llamada a internet para sus datos.
+- **Qué sí se comporta «como si fuera real», pero dentro del navegador:** guardar, duplicar, archivar, aprobar o
+  rechazar propuestas, congelar precios en un cierre y el historial. Todo queda en `localStorage` y se pierde si se
+  borran los datos del navegador (por eso existe la copia JSON en Control).
+- **Entrada y perfiles:** la clave está en el código y los perfiles son de demostración, no permisos reales.
+- **Fallo de guardado:** Control → Hacer fallar el próximo guardado (`simulacion` en `tienda.ts`) fuerza un error una sola vez.
+- **Datos de ejemplo:** salen de `semilla.ts`; precios y personas son ficticios.
+
 ## Modelo y reglas
 
 - `src/lib/tarifario/tipos.ts`: Servicio (dato editable), Evento y Cierre (instantáneas históricas), Comando, Propuesta. Estado guardado: `{ schemaVersion: 2, revision, origen, servicios, propuestas, cierres, eventos, comandos }`.
