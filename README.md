@@ -34,6 +34,21 @@ Entrá con la clave de demo `vion2026` y elegí un perfil.
 Editá `CLAVE_PANEL` en `src/lib/tarifario/config.ts`. **No es autenticación real**: la clave está en el código y la
 pantalla lo dice. Los perfiles tampoco son permisos reales entre dispositivos.
 
+## Categorías comerciales
+
+El encargo pide exactamente **5 categorías**. Son una lista cerrada en `src/lib/tarifario/config.ts` (`CATEGORIAS`) y
+en el tipo `Categoria` de `src/lib/tarifario/tipos.ts`: no se puede guardar ni restaurar un servicio con otra.
+
+| # | Categoría | Servicios de ejemplo (unidad · precio base · mínimo · estado inicial) |
+| --- | --- | --- |
+| 1 | **Streaming** | `srv-001` Transmisión en vivo multicámara (evento · $38.000 · 1 · Publicado) |
+| 2 | **Circuito cerrado** | `srv-002` Circuito cerrado deportivo para pantalla gigante (evento · $24.000 · 1 · Publicado)<br>`srv-003` Circuito cerrado empresarial para juntas y capacitaciones (hora · $3.500 · 3 · Publicado) |
+| 3 | **Producción de contenido** | `srv-004` Producción de programa o reality (jornada · $65.000 · 2 · Borrador)<br>`srv-005` Producción corporativa premium (jornada · $48.000 · 1 · Publicado) |
+| 4 | **Exteriores** | `srv-006` Unidad de exteriores con sala de control (evento · $55.000 · 1 · Publicado) |
+| 5 | **Renta** | `srv-007` Renta de estudio de 160 m² con crew (hora · $2.800 · 4 · Publicado)<br>`srv-008` Paquete multicámara en vivo para producciones foráneas (jornada · $42.000 · 1 · Borrador)<br>`srv-009` Paquete unidad de exteriores para producciones foráneas (jornada · $60.000 · 1 · Pausado) |
+
+El panel muestra un bloque por cada una de las 5 categorías, y la lista de servicios y el CSV se pueden filtrar por categoría.
+
 ## Datos sintéticos
 
 - Se arman en `src/lib/tarifario/semilla.ts`. El catálogo (9 servicios, 5 categorías) sale del encargo; los precios son de ejemplo.
@@ -80,6 +95,83 @@ Transiciones de estado válidas: Borrador ↔ Publicado ↔ Pausado (cualquiera 
 | Operación | Crear, editar, duplicar, archivar, proponer cambios, restaurar copias |
 | Revisor | Proponer, aprobar/rechazar propuestas de otros, hacer cierres, restaurar copias |
 | Auditor | Solo consultar panel, historial, conciliación y exportar |
+
+## Conciliación manual paso a paso (caso completo)
+
+Sirve para que cualquier revisor compruebe, solo con la app y este documento, que los contadores, el precio promedio
+y los eventos coinciden. No hace falta ningún dato externo: todo sale de los datos de ejemplo. Montos en pesos
+mexicanos, sin decimales.
+
+### 1. Partir de los datos de ejemplo
+
+1. Entrá con la clave `vion2026` y el perfil **Revisor**.
+2. Andá a **Control → Volver a los datos de ejemplo** y confirmá.
+
+### 2. Calcular a mano el estado inicial
+
+Con la tabla de «Categorías comerciales» de arriba (los 9 servicios, ninguno archivado):
+
+| Cuenta | Detalle | Resultado esperado |
+| --- | --- | --- |
+| Servicios activos | `srv-001` a `srv-009` | **9** |
+| Publicados | 001, 002, 003, 005, 006, 007 | **6** |
+| En borrador | 004, 008 | **2** |
+| Pausados | 009 | **1** |
+| Archivados | — | **0** |
+| Precio promedio de publicados | (38.000 + 24.000 + 3.500 + 48.000 + 55.000 + 2.800) ÷ 6 = 171.300 ÷ 6 | **$28.550** |
+| Revisión del tarifario | 5 comandos aplicados (`cmd-0001` a `cmd-0005`); `cmd-0006` fue rechazado y no cuenta | **5** |
+| Eventos | `cmd-0001` da de alta 9 servicios (`evt-0001`…`evt-0009`) + 1 evento por cada uno de `cmd-0002`…`cmd-0005` (`evt-0010`…`evt-0013`) | **13** |
+| Propuestas aprobadas con ajuste | `prp-001` está pendiente y `prp-002` rechazada | **0** |
+
+Los 4 cambios posteriores a la importación explican por qué la ficha no es igual a la carga original:
+
+| Comando | Evento | Servicio | Cambio |
+| --- | --- | --- | --- |
+| `cmd-0002` | `evt-0010` | `srv-003` | Precio $3.200 → $3.500 |
+| `cmd-0003` | `evt-0011` | `srv-005` | Borrador → Publicado |
+| `cmd-0004` | `evt-0012` | `srv-007` | Mínimo 3 → 4 horas |
+| `cmd-0005` | `evt-0013` | `srv-009` | Publicado → Pausado |
+| `cmd-0006` | (ninguno) | `srv-001` | Rechazado por revisión desactualizada: no cambia nada |
+
+### 3. Comparar con la app
+
+1. **Panel:** tiene que decir 6 publicados, 2 en borrador, 1 pausado y precio promedio $28.550.
+2. **Control → Conciliación:** cada fila muestra el mismo número en «Ficha» y en «Desde eventos», con ✓, y arriba la
+   etiqueta **Cuadra**. «Ficha» sale de los servicios guardados; «Desde eventos» reconstruye cada servicio solo con la
+   última foto de su historial, sin mirar la ficha.
+3. **Historial:** sin filtros, aparecen los 13 eventos `evt-0001`…`evt-0013`.
+4. **Control → Comandos registrados:** `cmd-0001`…`cmd-0005` dicen «Aplicado · rev. 1» a «rev. 5» y `cmd-0006` dice
+   «Rechazado», sin evento.
+
+### 4. Aplicar un cambio y volver a conciliar
+
+1. En **Propuestas**, abrí `prp-001` (Lucía Paredes propone subir `srv-001` de $38.000 a $41.000).
+2. Con el perfil Revisor (Martín Ocampo, otra persona), tocá **Aprobar y aplicar**.
+3. Calculá a mano el nuevo estado:
+
+| Cuenta | Detalle | Resultado esperado |
+| --- | --- | --- |
+| Publicados | Siguen siendo los mismos 6 | **6** |
+| Precio promedio de publicados | (171.300 − 38.000 + 41.000) ÷ 6 = 174.300 ÷ 6 | **$29.050** |
+| Revisión del tarifario | 5 + 1 comando aplicado | **6** |
+| Eventos | 13 + `evt-0014` (ajuste `correccion` sobre `srv-001`) + `evt-0015` (propuesta aprobada) | **15** |
+| Propuestas aprobadas con ajuste | `prp-001` con su ajuste `evt-0014` | **1** |
+
+4. Volvé a **Control → Conciliación**: tiene que mostrar esos valores en las dos columnas y la etiqueta **Cuadra**.
+5. Revisá que el cierre «Tarifario octubre 2026» (`cie-001`, en **Propuestas**) sigue mostrando $38.000 para `srv-001`:
+   los cierres congelan los precios y no cambian con ajustes posteriores.
+
+### 5. Cálculo por bases (caso 2300)
+
+En **Control → Caso «Tarifario de rodaje con horas y jornadas»**: 2 jornadas × $1.000 = $2.000 y 3 horas × $100 =
+$300. Cada unidad es su propia base y no se suman horas con jornadas: total **$2.300** en **2 bases**.
+
+Y en el simulador de `srv-003` (hora · $3.500 · mínimo 3): con 2 horas cobra el mínimo, 3 × $3.500 = **$10.500**.
+
+### Si algo no cuadra
+
+La fila muestra «Difiere» y «Detalle de diferencias» dice qué servicio y qué campo no coinciden (por ejemplo
+`srv-003: precio en la ficha es «3500» y según eventos «3200»`). Para volver al punto de partida: paso 1.
 
 ## Pruebas
 
